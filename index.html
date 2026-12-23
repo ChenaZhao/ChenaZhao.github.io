@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1s+aX2TJJwQpuoUeV2tJbqElrolMS5gh6pQdPLccjf4=' 'sha256-qAVhNqUTjIcso867+iurOqb3LqubsesU99qIYLzwnIo=' 'sha256-2LKh78x1Pby2DzudtBAGTEs3FTf9/dmjgVJotW2Qouo=' 'sha256-6EJwvQzVvfYP78JtAMKjkcsugfTSanqe4WGFpUdzo88=' 'sha256-yxIXvZrHLzLWF+x1SC81F/Cut03g2LaFxD1+9IehAfc=' 'sha256-PNbvfGhri2S5BuzXmo3RE5NZs0MM99otYpi3vYgDtpE=' 'sha256-Coe0mzTZCSlXI9g0xtJhCwG/hfkztc/UIR3KZcGnKvU='; style-src 'unsafe-inline'; frame-src 'self' about:; connect-src 'self'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>访问验证</title><link rel="icon" href="data:,"><style>:root{--ink:#0b1f3a;--deep:#17366f;--soft:#40536f;--blue:#1d4ed8;--gold:#b8860b;--line:#c9d5e4;--muted:#637893;--surface:#f4f7fb;--serif:"Songti SC",STSong,SimSun,Georgia,serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;color:var(--ink);background:white;font:14px/1.55 "PingFang SC","Microsoft YaHei",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+button,a,input{font:inherit;color:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button{cursor:pointer;border:0;background:none;padding:0}
+:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+.page{margin:auto;max-width:980px;padding:clamp(14px,3vw,28px) clamp(16px,4vw,34px) 46px}
+.head,.strip,footer,#toolbar,.aside{display:flex;align-items:center;justify-content:space-between}
+.head{border-top:4px solid var(--deep);border-bottom:1px solid var(--ink);padding:17px 0 14px}
+.brand{color:var(--deep);font:700 30px/1.15 Georgia,var(--serif);letter-spacing:-.6px}
+.brand em{font-style:normal;color:var(--gold)}
+.exit,#back{color:var(--deep);font-size:13px;font-weight:600;padding:7px 12px;border:1px solid var(--line);background:#fff;min-height:36px}
+.exit:hover,#back:hover{background:var(--surface);border-color:var(--deep)}
+.strip{font-size:12px;color:var(--soft);padding:10px 12px;background:var(--surface);border-left:3px solid var(--gold);margin:15px 0}
+.strip b{font-weight:600;color:var(--deep)}
+.grid{display:grid;gap:13px}
+.tile{--accent:#17366f;--tint:#eef3fa;position:relative;display:grid;grid-template-columns:50px 1fr auto;align-items:center;gap:19px;background:var(--tint);border:1px solid var(--line);border-left:3px solid var(--accent);padding:20px 21px;color:var(--ink);text-decoration:none;min-width:0;transition:box-shadow .16s,border-color .16s}
+.tile:nth-child(2){--accent:#087647;--tint:#edf7f1}
+.tile:nth-child(3){--accent:#a27005;--tint:#fbf6e9}
+.tile:nth-child(4){--accent:#224fb6;--tint:#eff3ff}
+.tile:hover,.tile:focus-visible{border-color:var(--accent);box-shadow:0 4px 12px #19346312}
+.ico{color:var(--accent);background:#fff;display:grid;place-items:center;border:1px solid var(--accent);width:50px;height:50px}
+.ico svg{width:29px;height:29px}
+.copy{min-width:0}
+.tag{color:var(--accent);text-transform:uppercase;letter-spacing:1.3px;font:700 10px/1.4 Arial,sans-serif}
+.tile h2{font-size:18px;line-height:1.35;margin:5px 0;font-weight:700}
+.desc{color:var(--soft);font-size:12px}
+.aside{flex-direction:column;gap:13px;align-items:flex-end;color:var(--soft);font-size:12px}
+.go{font-weight:700;color:var(--accent);font-size:13px;white-space:nowrap}
+footer{border-top:1px solid var(--line);margin-top:22px;padding:12px 0;color:var(--muted);font-size:12px}
+#lock{position:fixed;inset:0;background:linear-gradient(135deg,#fff,#f2f6fb);overflow:auto}
+#fog{position:absolute;inset:0;filter:blur(9px);opacity:.8;pointer-events:none;user-select:none;overflow:hidden}
+#fog .head b,#fog .head i,#fog .copy b,#fog .copy i,#fog .copy small,#fog .aside{display:block;background:var(--accent,var(--deep));height:10px}
+#fog .head b{width:23%;height:28px}#fog .head i{width:11%;height:16px}
+#fog .strip{height:36px;background:linear-gradient(to right,#c2cde1,white)}
+#fog .tile{min-height:122px}#fog .ico{background:var(--accent);opacity:.75}
+#fog .copy b{width:22%;opacity:.55}#fog .copy i{width:37%;height:19px;margin:9px 0}#fog .copy small{width:80%;opacity:.34}#fog .aside{width:95px;height:16px}
+.veil{position:relative;display:flex;min-height:100%;padding:20px 12px;align-items:center;justify-content:center;background:rgba(238,244,251,.52)}
+.pin{--sz:68px;text-align:center;width:min(354px,100%);padding:25px 27px 28px;border-radius:29px;background:rgba(255,255,255,.9);border:1px solid white;box-shadow:0 20px 70px #112b5321,0 2px 12px #203a6210;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.padlock{width:29px;color:var(--deep)}
+.pin h1{font-size:19px;font-weight:600;margin:6px 0 17px}
+.dots{position:relative;display:flex;gap:21px;justify-content:center}
+.dots span{width:14px;height:14px;border-radius:50%;border:1.6px solid var(--deep)}
+.dots .on{background:var(--deep)}
+#digits{position:absolute;inset:-8px 0;opacity:0;font-size:16px;width:100%;border:0}
+#msg{font-size:12px;color:var(--muted);margin:14px 0 16px;min-height:20px}
+#msg.error{color:#ae2435}
+.pad{margin:auto;display:grid;grid-template-columns:repeat(3,var(--sz));justify-content:space-between;gap:12px 0;max-width:264px}
+.pad button{display:flex;align-items:center;justify-content:center;flex-direction:column;width:var(--sz);height:var(--sz);border-radius:50%;font:400 29px/1.05 -apple-system,BlinkMacSystemFont,Arial,sans-serif;color:var(--deep);background:#eaf0f8;border:1px solid #dae4f3;user-select:none;-webkit-user-select:none}
+.pad small{font:700 9px/1.2 Arial,sans-serif;letter-spacing:2px;padding-left:2px;margin-top:3px}
+.pad button[data-action]{background:transparent;border:none;font:500 14px system-ui}
+.pad button:active,.pad button.hit{background:var(--deep);color:white}
+@media(hover:hover){.pad button:hover:not(.hit):not(:active){background:#d7e3f4}}
+#reader{position:fixed;inset:0;display:flex;flex-direction:column;background:white}
+#toolbar{border-top:3px solid var(--deep);border-bottom:1px solid var(--line);padding:6px clamp(10px,3vw,40px);gap:8px;flex:none}
+#caption{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--deep)}
+#toolbar button{flex-shrink:0}
+#display{flex:1;min-height:0;position:relative}
+iframe{border:0;width:100%;height:100%;display:block}
+#progress{position:absolute;top:45%;left:5%;right:5%;text-align:center;color:var(--soft)}
+#progress:empty{display:none}
+#progress button{margin:8px;color:var(--blue);text-decoration:underline}
+@media(max-width:680px){.tile{grid-template-columns:40px 1fr;padding:15px 14px;gap:10px 14px}.ico{width:40px;height:40px}.tile h2{font-size:17px}.aside{grid-column:1/-1;flex-direction:row;align-items:center}.brand{font-size:26px}.strip,footer{flex-wrap:wrap;gap:3px}.page{padding-bottom:22px}.desc{line-height:1.6}.tag{font-size:9px}.grid{gap:11px}.head{padding:10px 0}.pin{--sz:clamp(56px,18vw,68px)}}
+@media(max-height:575px){.pin{--sz:51px;padding:13px 28px}.pad{max-width:220px;row-gap:6px}.pad button{font-size:23px}.pin h1,#msg{margin:5px 0 10px}.padlock{display:none}.veil{padding:9px}}
+@media(max-height:395px) and (min-width:540px){.pin{width:510px;display:grid;align-items:center;grid-template-columns:45% 55%;grid-template-rows:1fr auto 1fr}.pad{grid-area:1/2/4/3;width:100%}.pin h1{align-self:end}#msg{align-self:start}}
+</style></head>
+<body>
+<div id="lock">
+<div id="fog" class="page" aria-hidden="true"><div class="head"><b></b><i></i></div><div class="strip"></div><div class="grid"><div class="tile"><div class="ico"></div><div class="copy"><b></b><i></i><small></small></div><div class="aside"></div></div><div class="tile"><div class="ico"></div><div class="copy"><b></b><i></i><small></small></div><div class="aside"></div></div><div class="tile"><div class="ico"></div><div class="copy"><b></b><i></i><small></small></div><div class="aside"></div></div><div class="tile"><div class="ico"></div><div class="copy"><b></b><i></i><small></small></div><div class="aside"></div></div></div></div>
+<div class="veil">
+<section class="pin" aria-labelledby="hint">
+<svg class="padlock" viewBox="0 0 32 36" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="15" width="22" height="17" rx="4"/><path d="M9 15V10a7 7 0 0 1 14 0v5"/><path stroke="#b8860b" stroke-linecap="round" stroke-width="3" d="M16 22v3"/></svg>
+<h1 id="hint">输入访问密码</h1>
+<div class="dots"><span></span><span></span><span></span><span></span><input type="password" id="digits" inputmode="none" maxlength="4" autocomplete="off" aria-label="四位数字密码" autofocus></div>
+<div id="msg" role="status" aria-live="polite">轻点数字或使用键盘</div>
+<div class="pad"><button data-n="1" aria-label="1">1<small>&nbsp;</small></button><button data-n="2" aria-label="2">2<small>ABC</small></button><button data-n="3" aria-label="3">3<small>DEF</small></button><button data-n="4" aria-label="4">4<small>GHI</small></button><button data-n="5" aria-label="5">5<small>JKL</small></button><button data-n="6" aria-label="6">6<small>MNO</small></button><button data-n="7" aria-label="7">7<small>PQRS</small></button><button data-n="8" aria-label="8">8<small>TUV</small></button><button data-n="9" aria-label="9">9<small>WXYZ</small></button><button data-action="clear">清空</button><button data-n="0">0</button><button aria-label="退格" data-action="del"><svg width="25" height="24" viewBox="0 0 25 24" fill="none" stroke="currentColor" stroke-width="1.65"><path d="M2 12 9 4h13v16H9Z M11 9l6 6m0-6-6 6"/></svg></button></div>
+<noscript>请启用 JavaScript 后重新打开页面。</noscript>
+</section></div></div>
+<main id="home" class="page" hidden></main>
+<div id="reader" hidden><div id="toolbar"><button id="back">‹　首页</button><strong id="caption"></strong><button class="exit">锁定</button></div>
+<div id="display"></div><div id="progress" role="status"></div></div>
+<template id="sealed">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</template>
+<script>'use strict';
+(function(){
+// Restricted to authenticated, single-member gzip output from the local zlib builder.
+function unpackGzip(bytes){
+ const len=bytes.length
+ const size=new DataView(bytes.buffer,bytes.byteOffset,len).getUint32(len-4,true)
+ if(bytes[0]!==31||bytes[1]!==139||bytes[2]!==8||bytes[3]!==0||size>30000000)throw Error('format')
+ const result=new Uint8Array(size)
+ let pos=10,buf=0,left=0,w=0
+ function bits(n){
+  while(left<n){
+   if(pos>=len-8)throw Error('short')
+   buf|=bytes[pos++]<<left;left+=8
+  }
+  const v=buf&((1<<n)-1);buf>>>=n;left-=n;return v
+ }
+ function tree(widths){
+  const counts=new Uint16Array(16),next=new Uint16Array(16),tables=[]
+  for(const x of widths)if(x)counts[x]++
+  for(let k=1;k<=15;k++){
+   next[k]=(next[k-1]+counts[k-1])*2
+   tables[k]=[]
+  }
+  widths.forEach((k,s)=>{if(k)tables[k][next[k]++]=s})
+  return ()=>{
+   let word=0
+   for(let k=1;k<=15;k++){
+    word=word*2+bits(1)
+    const sym=tables[k][word]
+    if(sym!==undefined)return sym
+   }
+   throw Error('invalid code')
+  }
+ }
+ const order=[16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15]
+ const bases=[3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258]
+ let done
+ do{
+  done=bits(1)
+  const mode=bits(2)
+  if(mode===0){
+   left=buf=0
+   let length=bits(16)
+   if((length^bits(16))!==65535)throw Error('invalid length')
+   while(length--)result[w++]=bits(8)
+   continue
+  }
+  let literal,distance
+  if(mode===1){
+   literal=tree(Array.from({length:288},(_,i)=>i<144?8:i<256?9:i<280?7:8))
+   distance=tree(Array(32).fill(5))
+  }else if(mode===2){
+   const nl=257+bits(5),nd=1+bits(5),nc=4+bits(4),aux=Array(19).fill(0)
+   for(let j=0;j<nc;j++)aux[order[j]]=bits(3)
+   const symbol=tree(aux),widths=[]
+   while(widths.length<nl+nd){
+    const s=symbol()
+    if(s<16)widths.push(s)
+    else{
+     let repeats=s===16?3+bits(2):s===17?3+bits(3):11+bits(7)
+     const value=s===16?widths[widths.length-1]:0
+     while(repeats--)widths.push(value)
+    }
+   }
+   literal=tree(widths.slice(0,nl));distance=tree(widths.slice(nl))
+  }else throw Error('mode')
+  for(;;){
+   const x=literal()
+   if(x===256)break
+   if(x<256){result[w++]=x;continue}
+   const k=x-257
+   if(k>28)throw Error('length')
+   let n=bases[k]+bits(k<8||k===28?0:(k>>2)-1)
+   const d=distance(),b=(d>>1)-1
+   const back=d<4?d+1:1+((2+(d&1))<<b)+bits(b)
+   if(back>w||w+n>size)throw Error('distance')
+   while(n--){result[w]=result[w-back];w++}
+  }
+ }while(!done)
+ if(w!==size)throw Error('size')
+ return result
+}
+
+const $=id=>document.getElementById(id),digits=$('digits'),msg=$('msg'),dots=document.querySelectorAll('.dots span')
+let value='',busy=false,secret=null,nav=[],epoch=0,controller=null
+function tell(t,error){msg.textContent=t;msg.className=error?'error':''}
+function fill(v){
+ value=v;digits.value=''
+ for(let i=0;i<4;i++)dots[i].classList.toggle('on',i<v.length)
+}
+function action(k){
+ if(busy||secret)return
+ tell('轻点数字或使用键盘')
+ if(k==='clear')fill('')
+ else if(k==='del')fill(value.slice(0,-1))
+ else if(/^\d{1,4}$/.test(k)){
+  fill((k.length===4?k:value+k).slice(0,4))
+  if(value.length===4)unlock()
+ }
+}
+document.querySelector('.pad').onclick=function(e){
+ let b=e.target.closest('button');if(b)action(b.dataset.action||b.dataset.n)
+}
+document.addEventListener('keydown',e=>{
+ if(secret){if(e.key==='Escape')location.hash='';return}
+ if(e.ctrlKey||e.altKey||e.metaKey)return
+ if(/^[0-9]$/.test(e.key)){
+  e.preventDefault();if(e.repeat)return
+  const b=document.querySelector('[data-n="'+e.key+'"]');b.classList.add('hit')
+  setTimeout(()=>b.classList.remove('hit'),110);action(e.key)
+ }else if(e.key==='Backspace'||e.key==='Delete'||e.key==='Escape'){
+  e.preventDefault();action(e.key==='Escape'?'clear':'del')
+ }
+})
+digits.oninput=()=>{const v=digits.value.replace(/\D/g,'');digits.value='';action(v)}
+document.addEventListener('paste',e=>{
+ if(!secret&&e.clipboardData){e.preventDefault();action(e.clipboardData.getData('text').trim())}
+})
+function bytes(v){let s=atob(v),a=new Uint8Array(s.length);for(let i=0;i<a.length;i++)a[i]=s.charCodeAt(i);return a}
+async function plain(buffer,id,key){
+ return crypto.subtle.decrypt({name:'AES-GCM',iv:buffer.slice(0,12),additionalData:new TextEncoder().encode(id)},key,buffer.slice(12))
+}
+async function expand(buffer){
+ if(window.DecompressionStream&&window.Response&&window.Blob&&Blob.prototype.stream){
+  try{return await new Response(new Blob([buffer]).stream().pipeThrough(new DecompressionStream('gzip'))).text()}catch(e){}
+ }
+ return new TextDecoder().decode(unpackGzip(new Uint8Array(buffer)))
+}
+async function unlock(){
+ if(!window.isSecureContext||!window.crypto||!crypto.subtle||!window.TextDecoder){
+  fill('');tell('请用 Safari 或 Chrome 打开 HTTPS 地址',true);return
+ }
+ busy=true;tell('正在验证…')
+ let stage=0
+ try{
+  const j=bytes($('sealed').content.textContent.trim())
+  const seed=await crypto.subtle.importKey('raw',new TextEncoder().encode(value),'PBKDF2',false,['deriveKey'])
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:j.slice(0,16),iterations:650000},seed,{name:'AES-GCM',length:256},false,['decrypt'])
+  stage=1
+  const contents=await plain(j.slice(16),'home',key)
+  stage=2
+  const model=JSON.parse(new TextDecoder().decode(contents))
+  nav=model.entries
+  $('home').innerHTML=model.view
+  digits.blur();fill('');secret=key
+  $('lock').hidden=true
+  route()
+ }catch(e){
+  fill('');tell(stage===1?'密码不正确，请重新输入':'页面载入失败，请刷新重试',true)
+ }finally{busy=false}
+}
+function empty(){
+ epoch++
+ if(controller)controller.abort()
+ controller=null
+ $('display').textContent=''
+ $('progress').textContent=''
+}
+async function route(){
+ if(!secret)return
+ empty()
+ const turn=epoch
+ const item=nav.find(a=>a.id===location.hash.slice(1))
+ document.title=item?item.title:'研究导航'
+ $('reader').hidden=!item;$('home').hidden=!!item;window.scrollTo(0,0)
+ if(!item)return
+ $('caption').textContent=item.title
+ const status=$('progress')
+ status.textContent='正在载入…'
+ controller=window.AbortController?new AbortController():null
+ const api=controller,timer=setTimeout(()=>{if(api)api.abort()},45000)
+ try{
+  const r=await fetch(item.file+'?v='+item.version,{credentials:'omit',redirect:'error',signal:api?api.signal:undefined})
+  if(!r.ok)throw Error()
+  const bin=new Uint8Array(await r.arrayBuffer())
+  if(turn!==epoch)return
+  const doc=await expand(await plain(bin,item.id,secret))
+  if(turn!==epoch)return
+  const frame=document.createElement('iframe')
+  frame.title=item.title
+  frame.setAttribute('sandbox',item.id==='screen'?'allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox':'allow-scripts')
+  frame.setAttribute('referrerpolicy','no-referrer')
+  frame.onload=()=>{if(turn===epoch)status.textContent=''}
+  frame.srcdoc=doc
+  $('display').appendChild(frame)
+ }catch(e){
+  if(turn!==epoch)return
+  status.textContent='未能载入，可能正在发布新版本。'
+  const b=document.createElement('button')
+  b.textContent='重试';b.onclick=route;status.appendChild(b)
+  const refresh=document.createElement('button')
+  refresh.textContent='刷新首页';refresh.onclick=lock;status.appendChild(refresh)
+ }finally{clearTimeout(timer)}
+}
+function lock(){
+ secret=null;nav=[];empty();$('home').textContent='';$('caption').textContent=''
+ document.title='访问验证';$('reader').hidden=$('home').hidden=true
+ $('lock').hidden=false;fill('');tell('轻点数字或使用键盘')
+ history.replaceState(null,'',location.pathname+location.search)
+ digits.focus()
+}
+$('back').onclick=()=>{location.hash=''}
+document.addEventListener('click',e=>{if(e.target.closest('.exit'))lock()})
+window.addEventListener('message',e=>{let f=$('display').firstChild;if(f&&e.source===f.contentWindow&&e.data==='lock')lock()})
+window.addEventListener('hashchange',route)
+window.addEventListener('pagehide',()=>{document.body.textContent='';secret=null;nav=[];value=''})
+window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
+})()
+</script></body></html>
